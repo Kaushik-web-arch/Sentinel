@@ -1,8 +1,32 @@
-# Sentinel — SIH26103
+# Sentinel | SIH26103 team baseline
 
-Infrastructure project monitoring from monthly government reports. Sentinel turns reported project records into searchable snapshots, monthly history, portfolio comparisons, and evidence-backed change signals.
+Sentinel turns monthly government infrastructure reports into a dashboard for finding projects, reviewing what changed, and tracing changes back to the source report.
 
-This repository continues the team's integrated V1 implementation. **It currently contains V1 plus setup and verification documentation; V1.1 and V2 improvements are planned, not implemented.**
+**Status:** Integrated team V1, maintained here as a contributor fork. The separate [SIH103 continuation](https://github.com/Kaushik-web-arch/sih103) contains the later workspace and prediction-readiness research.
+
+## What the dashboard shows
+
+- Search projects by name or use exact-label filters, then open a project's details and monthly history.
+- Compare portfolio totals across adjacent reports and distinguish a filter change from a project no longer appearing in a report.
+- Review three reported changes: a later revised target, lower reported progress, or higher expenditure with unchanged progress.
+- Follow the source evidence and see where a report is missing. The system preserves reported zeroes and keeps them separate from missing values.
+
+The data pipeline verifies PDF hashes and pins the dataset revision used by the API. Observed changes help someone decide what to investigate; the dashboard does not forecast delays or confirm their causes.
+
+## Try the dashboard without a database
+
+Install Git and Node.js 22. From a fresh clone:
+
+```sh
+git clone https://github.com/Kaushik-web-arch/Sentinel.git
+cd Sentinel
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
+
+Open the local URL printed by Vite. Open the **Data connection** dialog, choose **Reference examples**, and apply the selection. The dashboard labels this mode as sample data. No backend, database, API key, or report download is needed for this walkthrough.
+
+Try a project search, open its monthly history and source evidence, then compare months in the portfolio view. For the full five-report dataset, use the [live stack setup](#live-setup-on-windows).
 
 ## Origin and attribution
 
@@ -14,25 +38,13 @@ This repository continues the team's integrated V1 implementation. **It currentl
 
 Original commits and authorship are retained. The previous root README is preserved at [docs/upstream-readme-v1.md](docs/upstream-readme-v1.md); its relative links refer to the original repository-root location. Some older documents describe superseded authentication or deployment stages. Check the current code and [frontend integration notes](docs/frontend-integration.md).
 
-## What works today
-
-- Project name search, exact-label filters, pagination, and project details.
-- Monthly history with explicit report gaps and source evidence.
-- Portfolio totals and adjacent-month comparisons that distinguish filter-scope changes from report absence.
-- Observed signals: postponed revised targets, decreasing reported progress, and increased expenditure with unchanged reported progress.
-- Explicit reference-example mode and live API mode.
-- SHA-256 source verification, extraction audits, dataset revision pinning, immutable database records, and atomic revision activation.
-- Responsive React interface with light/dark themes.
-
-Signals are observations, not predictions or explanations of causes. A project missing from a report is not proven complete. Reported zeros remain zeros; missing values remain distinct. August's published revised-cost zeros intentionally generate a source warning.
-
 ## Stack and data
 
 React/Vite frontend; FastAPI, SQLAlchemy, Alembic and psycopg backend; PostgreSQL 17. CI uses Node 22 and Python 3.12. The laptop verification used Node 26.13.0, npm 11.20.0 and Python 3.13.15.
 
 The validated April–August 2026 dataset has **9,321 snapshots, 2,111 project codes and 7,202 adjacent comparisons**. Source PDFs, regenerated outputs, database contents, revision archives and credentials are separate from the source repository. The small tracked reference fixtures are examples, not the full portfolio.
 
-## Windows setup — PowerShell
+## Live setup on Windows
 
 Install Git, Node.js 22+, Python with the pinned dependencies, and Docker Desktop using Linux containers. Enable WSL and Virtual Machine Platform when required, restart Windows, and wait for Docker's engine to run. Confirm both Client and Server appear:
 
@@ -104,9 +116,11 @@ Invoke-RestMethod 'http://127.0.0.1:8000/healthz'
 Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/projects?report_month=2026-08&page=1&page_size=1'
 ```
 
-The earlier documented hosted API returned HTTP 503 during setup; the local stack does not depend on it. The current API is public read-only and needs no API token. Do not put database credentials in browser-visible `VITE_` variables.
+The loopback API is read-only and needs no API token. The local stack does not depend on a hosted endpoint. Do not put database credentials in browser-visible `VITE_` variables.
 
-## Verification
+## Reproduce the checks
+
+A fresh check of code commit [`4050845`](https://github.com/Kaushik-web-arch/Sentinel/commit/405084533bc0e440d9140eabe9a356fcd46c1a04) passed all 11 frontend contract tests, the Vite production build, and the Risk Intelligence browser smoke test using a test fixture. A live PostgreSQL test was not run in that check.
 
 User-supplied Windows terminal logs on **9 November 2026** confirmed:
 
@@ -149,7 +163,7 @@ Manual acceptance: August should show 1,731 projects unfiltered; project `611752
 4. **V2 investigation:** clearer comparisons, signal review filters and evidence exports.
 5. **Future predictions:** validate outcome labels, publication/availability dates, historical coverage and leakage-resistant evaluation across time and projects before training or claiming accuracy.
 
-Keep upgrades small and separately tested. Preserve the API contract, provenance, literal reported values, dataset pinning, original authorship and revision archives. Ask the repository owner before subsequent pushes, merges or deployments.
+Keep upgrades small and separately tested. Preserve the API contract, provenance, literal reported values, dataset pinning, original authorship and revision archives.
 
 ## Further documentation
 
